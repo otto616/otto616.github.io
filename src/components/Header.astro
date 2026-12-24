@@ -1,5 +1,12 @@
 ---
 import type { Lang } from '../i18n/types';
+import Briefcase from '@lucide/astro/icons/briefcase';
+import House from '@lucide/astro/icons/house';
+import Layers from '@lucide/astro/icons/layers';
+import LayoutGrid from '@lucide/astro/icons/layout-grid';
+import Mail from '@lucide/astro/icons/mail';
+import Search from '@lucide/astro/icons/search';
+import SunMoon from '@lucide/astro/icons/sun-moon';
 import { content } from '../i18n';
 import { languages } from '../i18n/site';
 
@@ -9,100 +16,187 @@ interface Props {
 
 const { lang } = Astro.props;
 const { nav } = content[lang];
+const sections = [
+  { id: 'home', label: nav.home, Icon: House },
+  { id: 'projects', label: nav.projects, Icon: LayoutGrid },
+  { id: 'stack', label: nav.stack, Icon: Layers },
+  { id: 'experience', label: nav.experience, Icon: Briefcase },
+  { id: 'contact', label: nav.contact, Icon: Mail },
+];
 ---
 
-<a class="skip" href="#main">{nav.skip}</a>
-<header class="site-header blossom">
-  <div class="wrap bar">
-    <a class="name" href={languages[lang].path}>Otto Biel Ródenas</a>
-    <nav class="sections" aria-label={nav.label}>
-      <a href="#work">{nav.work}</a>
-      <a href="#experience">{nav.experience}</a>
-      <a href="#contact">{nav.contact}</a>
-    </nav>
-    <nav class="languages" aria-label={nav.language}>
-      {
-        Object.entries(languages).map(([code, { name, path }]) => (
-          <a href={path} lang={code} hreflang={code} aria-current={code === lang ? 'page' : undefined}>
-            {code.toUpperCase()}
-            <span class="visually-hidden">{name}</span>
-          </a>
-        ))
-      }
-    </nav>
-  </div>
+<a class="skip pill" href="#projects">{nav.skip}</a>
+<header class="wrap">
+  <a class="name" href={languages[lang].path}>Otto Biel Ródenas</a>
+  <nav aria-label={nav.language}>
+    {
+      Object.entries(languages).map(([code, { name, path }]) => (
+        <a href={path} lang={code} hreflang={code} aria-current={code === lang ? 'page' : undefined}>
+          {code.toUpperCase()}
+          <span class="visually-hidden">{name}</span>
+        </a>
+      ))
+    }
+  </nav>
 </header>
 
-<style>
-  .site-header {
-    position: sticky;
-    top: 0;
-    z-index: 10;
+<nav class="dock" data-dock aria-label={nav.label}>
+  {
+    sections.map(({ id, label, Icon }) => (
+      <a href={`#${id}`}>
+        <Icon aria-hidden="true" />
+        <span>{label}</span>
+      </a>
+    ))
   }
+  <i></i>
+  <button type="button" data-palette-open aria-keyshortcuts="Control+K Meta+K"><Search aria-hidden="true" /><span>{nav.search}</span></button>
+  <button type="button" data-theme-toggle><SunMoon aria-hidden="true" /><span>{nav.theme}</span></button>
+</nav>
 
-  .bar {
+<style>
+  header {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 2;
     display: flex;
     align-items: center;
-    gap: 0 clamp(1rem, 3vw, 2.25rem);
-    min-height: 4rem;
+    justify-content: space-between;
+    padding-block: 1rem;
+    color: #fff;
+    --focus: var(--yellow);
   }
 
-  a {
+  header a {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
     min-height: 2.75rem;
-    color: var(--ink);
-    font-weight: 550;
+    font-weight: 600;
     text-decoration: none;
   }
 
-  a:hover {
-    text-decoration: underline;
-  }
-
-  .name {
-    margin-right: auto;
-    font-weight: 750;
-    letter-spacing: -0.01em;
-  }
-
-  .sections {
-    display: flex;
-    gap: clamp(1rem, 3vw, 2.25rem);
-  }
-
-  .languages {
+  header nav {
     display: flex;
   }
 
-  .languages a {
-    justify-content: center;
-    min-width: 2.75rem;
-    font-size: 0.9375rem;
+  header nav a {
+    border-radius: 99px;
   }
 
-  .languages a[aria-current] {
-    font-weight: 800;
-    text-decoration: underline;
-    text-decoration-thickness: 0.16em;
+  header nav a[aria-current] {
+    background: #fff;
+    color: var(--blue);
   }
 
   .skip {
-    position: absolute;
+    position: fixed;
+    top: -5rem;
     left: 1rem;
-    top: -6rem;
-    z-index: 20;
-    padding: 0.75rem 1rem;
-    background: var(--plum);
-    color: #fff;
+    z-index: 30;
   }
 
   .skip:focus {
-    top: 0.5rem;
+    top: 1rem;
   }
 
-  @media (max-width: 44rem) {
-    .sections {
+  .dock {
+    position: fixed;
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    left: 50%;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+    padding: 0.375rem;
+    border-radius: 1.25rem;
+    background: #1f2338;
+    box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 0.3);
+    color: #fff;
+    transform: translateX(-50%);
+    --focus: var(--yellow);
+  }
+
+  .dock i {
+    width: 1px;
+    height: 1.5rem;
+    margin-inline: 0.25rem;
+    background: rgb(255 255 255 / 0.25);
+  }
+
+  .dock :is(a, button) {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.875rem;
+    height: 2.875rem;
+    padding: 0;
+    border-radius: 0.95rem;
+    color: #fff;
+    transition: transform 160ms var(--ease-out), background-color 160ms ease, color 160ms ease;
+  }
+
+  .dock :is(a, button):active {
+    transform: scale(0.94);
+  }
+
+  .dock :global(svg) {
+    width: 1.3rem;
+    height: 1.3rem;
+  }
+
+  .dock a[aria-current] {
+    background: #fff;
+    color: var(--blue);
+  }
+
+  .dock span {
+    position: absolute;
+    bottom: calc(100% + 0.9rem);
+    padding: 0.4rem 0.7rem;
+    border-radius: 0.6rem;
+    background: #0b0d1c;
+    color: #fff;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(4px) scale(0.97);
+    transform-origin: bottom;
+    transition: opacity 125ms var(--ease-out), transform 125ms var(--ease-out);
+  }
+
+  .dock :focus-visible span {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .dock :is(a, button):not([aria-current]):hover {
+      background: rgb(255 255 255 / 0.16);
+    }
+
+    .dock :is(a, button):hover span {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (max-width: 24rem) {
+    .dock :is(a, button) {
+      width: 2.625rem;
+    }
+
+    .dock i {
+      display: none;
+    }
+  }
+
+  @media print {
+    .dock {
       display: none;
     }
   }

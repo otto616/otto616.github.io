@@ -9,7 +9,7 @@ const langs = Object.keys(languages) as Lang[];
 ---
 
 <Layout lang="en" title={content.en.notFound.title} indexable={false}>
-  <main class="blossom">
+  <main>
     <div class="wrap">
       {
         langs.map((lang, index) => {
@@ -34,6 +34,9 @@ const langs = Object.keys(languages) as Lang[];
     align-items: center;
     min-height: 100vh;
     padding-block: 3rem;
+    background: var(--blue);
+    color: #fff;
+    --focus: var(--yellow);
   }
 
   section + section {
@@ -41,10 +44,12 @@ const langs = Object.keys(languages) as Lang[];
   }
 
   h1 {
-    font-size: clamp(2.25rem, 6vw, 4rem);
+    font-size: clamp(2.25rem, 6vw, 5rem);
+    margin-bottom: 1rem;
   }
 
   h2 {
+    margin-bottom: 0.5rem;
     font-size: 1.5rem;
   }
 

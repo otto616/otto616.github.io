@@ -1,0 +1,155 @@
+---
+import type { Lang } from '../i18n/types';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import Briefcase from '@lucide/astro/icons/briefcase';
+import Copy from '@lucide/astro/icons/copy';
+import Download from '@lucide/astro/icons/download';
+import Layers from '@lucide/astro/icons/layers';
+import LayoutGrid from '@lucide/astro/icons/layout-grid';
+import Mail from '@lucide/astro/icons/mail';
+import Search from '@lucide/astro/icons/search';
+import SunMoon from '@lucide/astro/icons/sun-moon';
+import X from '@lucide/astro/icons/x';
+import { projectIds } from '../data/projects';
+import { content } from '../i18n';
+import { email, languages } from '../i18n/site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const { palette: t, nav, projects } = content[lang];
+const places = [
+  { href: '#projects', label: nav.projects, Icon: LayoutGrid },
+  { href: '#stack', label: nav.stack, Icon: Layers },
+  { href: '#experience', label: nav.experience, Icon: Briefcase },
+  { href: '#contact', label: nav.contact, Icon: Mail },
+  ...projectIds.map((id) => ({ href: `#project-${id}`, label: projects.items[id].name, Icon: ArrowUpRight })),
+];
+---
+
+<dialog data-palette aria-label={t.title}>
+  <div class="field">
+    <Search aria-hidden="true" />
+    <input type="text" placeholder={t.placeholder} aria-label={t.placeholder} autocomplete="off" spellcheck="false" autofocus />
+    <button type="button" data-closes aria-label={projects.close}><X aria-hidden="true" /></button>
+  </div>
+  <div class="results">
+    <div data-list>
+      <p>{t.go}</p>
+      {places.map(({ href, label, Icon }) => <a href={href} data-entry={label}><Icon aria-hidden="true" />{label}</a>)}
+    </div>
+    <div data-list>
+      <p>{t.actions}</p>
+      <a href={languages[lang].cv} download data-entry={t.cv}><Download aria-hidden="true" />{t.cv}</a>
+      <button type="button" data-copy={email} data-closes data-entry={t.copyEmail}><Copy aria-hidden="true" />{t.copyEmail}</button>
+      <button type="button" data-theme-toggle data-closes data-entry={t.theme}><SunMoon aria-hidden="true" />{t.theme}</button>
+    </div>
+    <p data-empty hidden>{t.empty}</p>
+  </div>
+</dialog>
+
+<style>
+  dialog {
+    width: min(38rem, calc(100vw - 2rem));
+    margin: 14vh auto auto;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 1.5rem;
+    background: var(--bg);
+    color: var(--ink);
+    box-shadow: 0 2rem 5rem rgb(0 0 0 / 0.4);
+  }
+
+  :global([data-theme='dark']) dialog {
+    background: var(--surface);
+    --surface: #2b2d3a;
+  }
+
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.55);
+  }
+
+  .field {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0.5rem 0.5rem 1.25rem;
+    background: var(--surface);
+  }
+
+  .field :global(svg) {
+    flex: none;
+    width: 1.3rem;
+    height: 1.3rem;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 3rem;
+    border: 0;
+    background: none;
+    font-size: 1.125rem;
+    outline: none;
+  }
+
+  input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+
+  .field button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border-radius: 50%;
+  }
+
+  .results {
+    max-height: 56vh;
+    overflow-y: auto;
+    padding: 0.5rem;
+  }
+
+  p {
+    padding: 0.9rem 0.8rem 0.35rem;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+
+  [data-empty] {
+    padding-block: 1.5rem;
+  }
+
+  [data-entry] {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    width: 100%;
+    min-height: 2.875rem;
+    padding: 0 0.8rem;
+    border-radius: 0.9rem;
+    font-weight: 600;
+    text-align: left;
+    text-decoration: none;
+  }
+
+  [data-entry] :global(svg) {
+    flex: none;
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+
+  [data-entry]:focus-visible {
+    outline-offset: -3px;
+  }
+
+  [data-entry]:is(:hover, :focus-visible) {
+    background: var(--surface);
+  }
+</style>

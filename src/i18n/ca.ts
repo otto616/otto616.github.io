@@ -1,148 +1,140 @@
 import type { Content } from './types';
-import { repos } from './site';
-import watt from '../assets/wattperweather.jpg';
-import voice from '../assets/voice-agents.jpg';
-import anima from '../assets/anima-brodada.jpg';
 
 export const ca: Content = {
   meta: {
     title: 'Otto Biel Ródenas, desenvolupador de software',
     description:
-      'Desenvolupador de software a Teixidó Associats i estudiant d’Enginyeria Informàtica a la Universitat de Lleida. Sistemes backend, agents d’IA i eines internes.',
+      'Desenvolupador de software a Teixidó Associats i estudiant d’Enginyeria Informàtica a la Universitat de Lleida. Backends, agents d’IA i projectes que es poden provar al navegador.',
   },
   nav: {
     label: 'Principal',
-    work: 'Projectes',
-    experience: 'Experiència',
+    home: 'Inici',
+    projects: 'Projectes',
+    stack: 'Tecnologies',
+    experience: 'Experiència IT',
     contact: 'Contacte',
     skip: 'Ves al contingut',
     language: 'Idioma',
+    theme: 'Canvia el tema',
+    search: 'Cerca',
   },
   hero: {
-    title: 'Creo sistemes backend i agents d’IA per a la feina de cada dia.',
-    intro:
-      'Soc l’Otto Biel Ródenas, desenvolupador de software a Teixidó Associats, a Balaguer. També faig quart d’Enginyeria Informàtica a la Universitat de Lleida, en l’especialitat de computació i intel·ligència artificial.',
+    title: ['Backends', { chip: 'server' }, 'i agents d’IA', { chip: 'agent' }, 'que fan feina de veritat'],
+    intro: 'Soc l’Otto, desenvolupador de software a Teixidó Associats i estudiant de quart d’Enginyeria Informàtica a la Universitat de Lleida, en l’especialitat d’IA.',
     cv: 'Descarrega el CV',
     email: 'Escriu-me',
-    photoAlt: 'Retrat de l’Otto Biel Ródenas',
+    portrait: 'Retrat de l’Otto Biel Ródenas dibuixat amb punts',
   },
-  work: {
-    title: 'Projectes destacats',
-    featured: [
-      {
+  projects: {
+    title: 'Projectes',
+    intro: 'Aquestes peces funcionen al teu navegador. Arrossega el mapa, parla amb el rellotge i posa un problema nou al solucionador.',
+    details: 'Detalls',
+    close: 'Tanca',
+    code: 'Codi',
+    visit: 'Visita la web',
+    items: {
+      watt: {
         name: 'WattPerWeather',
-        image: watt,
-        alt: 'WattPerWeather: mapa 3D de Catalunya amb cada comarca pintada segons el potencial per a noves energies renovables',
-        context: 'Projecte universitari, equip de dues persones, desembre de 2026',
-        summary:
-          'On val la pena construir plantes solars, eòliques o minihidràuliques a Catalunya? La plataforma compara el sol, el vent i el cabal dels rius de les 43 comarques amb les plantes que ja existeixen, i ordena on encara hi ha marge per construir.',
+        context: 'Projecte universitari en un equip de dues persones, desembre de 2026',
+        summary: 'On val la pena construir plantes solars, eòliques o minihidràuliques a Catalunya? Compara el clima de les 43 comarques amb el que ja hi ha construït.',
         points: [
           'API REST amb rols i accés JWT, i un servei de càrrega de dades a part, al qual crida per gRPC.',
           'Continua responent amb les dades desades quan cau una font o el servei de càrrega.',
           'La memòria cau va reduir el percentil 95 del temps de resposta de 31 a 8 ms amb 50 usuaris simultanis.',
+          '77 proves automàtiques que s’executen a cada canvi.',
         ],
-        stack: ['Python', 'FastAPI', 'gRPC', 'PostgreSQL', 'Docker'],
-        links: [{ label: 'Codi de WattPerWeather', href: repos.watt }],
       },
-      {
-        name: 'Agents de veu per a grangers',
-        image: voice,
-        alt: 'Panell de granges amb el que cal fer avui, per ordre d’urgència, amb dades simulades',
+      voice: {
+        name: 'Agents de veu',
         context: 'HackEPS 2026, repte de Vall Companys, equip de quatre persones',
-        summary:
-          'Un granger parla a un rellotge per demanar pinso o posar un recordatori. El model de llenguatge només interpreta la frase. El codi comprova totes les regles i no es crea res fins que el granger ho confirma.',
+        summary: 'Un granger demana pinso o es posa recordatoris parlant a un rellotge. El model només interpreta. El codi decideix.',
         points: [
           'Vaig fer l’agent de recordatoris, la interfície del rellotge i les recomanacions sobre què ha de fer primer cada granja.',
+          'No es crea res fins que el granger ho confirma, i el codi comprova totes les regles.',
           'Vaig reduir la primera resposta d’una comanda de 5,2 a 3,0 segons, carregant les dades de la granja mentre el model pensa.',
         ],
-        stack: ['Python', 'Flask', 'Agents LLM', 'C++'],
-        links: [{ label: 'Codi dels agents de veu', href: repos.voice }],
       },
-      {
-        name: 'Ànima Brodada',
-        image: anima,
-        alt: 'Pàgina d’inici d’Ànima Brodada, amb una jaqueta texana brodada de fons',
-        context: 'Web en funcionament d’una marca de brodats, 2026',
-        summary:
-          'La web d’una marca de brodats fets a mà, en català i castellà: col·leccions, peces de casament, tallers i un formulari de sol·licituds amb un panell privat.',
+      sat: {
+        name: 'Solucionador SAT',
+        context: 'Cursa de velocitat de l’assignatura Programació Avançada en IA',
+        summary: 'Cada quadrat és una regla. El meu algorisme WalkSAT canvia una variable cada vegada fins que no en queda cap de trencada.',
         points: [
+          'Cerca local escrita només amb Python, sense biblioteques.',
+          'Només actualitza les clàusules que toca cada canvi, en lloc de tornar a comprovar tota la fórmula.',
+          'La versió d’aquesta pàgina és el mateix algorisme passat a TypeScript.',
+        ],
+      },
+      anima: {
+        name: 'Ànima Brodada',
+        context: 'Web en funcionament d’una marca de brodats, 2026',
+        summary: 'La web d’una marca de brodats fets a mà, amb col·leccions, tallers i un formulari de sol·licituds amb panell privat.',
+        points: [
+          'En català i castellà, feta amb Astro i Cloudflare Workers.',
           'Les sol·licituds es desen en una base de dades europea, amb protecció contra el correu brossa i esborrat programat de les dades antigues.',
           'Em vaig ocupar del domini, del canvi d’allotjament de Vercel a Cloudflare i d’una revisió de seguretat i accessibilitat.',
         ],
-        stack: ['Astro', 'TypeScript', 'Cloudflare Workers', 'D1'],
-        links: [{ label: 'Visita animabrodada.com', href: 'https://animabrodada.com' }],
       },
-    ],
-    moreTitle: 'Altres projectes',
-    more: [
-      {
-        name: 'OnTrack',
-        summary: 'Prototip per gestionar la documentació legal de contractistes: una llista de requisits per tipus de contractista i avisos abans que res caduqui.',
-        stack: 'Java, Spring Boot, Thymeleaf',
-        link: { label: 'Codi d’OnTrack', href: repos.onTrack },
-      },
-      {
-        name: 'GestioEPIs',
-        summary: 'Prototip per controlar els equips de protecció: estoc, compres i què s’ha entregat a cada treballador. Fet en un equip de dues persones.',
-        stack: 'Java, Spring Boot, Flyway',
-        link: { label: 'Codi de GestioEPIs', href: repos.epis },
-      },
-      {
-        name: 'Solucionador SAT',
-        summary: 'Solucionador de cerca local (WalkSAT) escrit només amb Python per a una cursa de velocitat de l’assignatura Programació Avançada en IA.',
-        stack: 'Python',
-        link: { label: 'Codi del solucionador SAT', href: repos.sat },
-      },
-      {
+      dealHunter: {
         name: 'DealHunter',
-        summary: 'Comparador de preus de videojocs amb llista de desitjos. En un equip de sis, vaig fer les funcions amb inici de sessió, el marcatge semàntic i les proves d’extrem a extrem.',
-        stack: 'Django, RDFa, Docker',
-        link: { label: 'Codi de DealHunter', href: repos.dealHunter },
+        context: 'Projecte universitari en un equip de sis persones, 2026',
+        summary: 'Compara preus de videojocs entre botigues i desa una llista de desitjos.',
+        points: ['Vaig fer les funcions amb inici de sessió, el marcatge semàntic (RDFa) i les proves d’extrem a extrem.', 'Fet amb Django i empaquetat amb Docker.'],
       },
-      {
+      api: {
         name: 'AI Creator API',
-        summary: 'API que resumeix, tradueix i proposa títols i etiquetes amb models de Hugging Face.',
-        stack: 'Python, FastAPI, Docker',
-        link: { label: 'Codi d’AI Creator API', href: repos.api },
+        context: 'Projecte personal',
+        summary: 'Quatre eines de text per a creadors de contingut en una sola API, amb models de Hugging Face.',
+        points: ['Valida les peticions i en limita el nombre per visitant.', 'Errors clars quan el model va lent o no està disponible, i proves automàtiques.'],
       },
-    ],
-  },
-  demo: {
-    title: 'Prova l’AI Creator API',
-    intro: 'Aquest formulari crida la meva API en un servidor gratuït. Si fa estona que ningú no la fa servir, la primera resposta triga cosa d’un minut.',
-    toolLabel: 'Què vols fer amb el text',
-    tools: { summarize: 'Resumir', titles: 'Proposar títols', hashtags: 'Proposar etiquetes', translate: 'Traduir a l’anglès' },
-    inputLabel: 'El teu text',
-    placeholder: 'Enganxa com a mínim 15 caràcters',
-    sampleButton: 'Fes servir un text d’exemple',
-    sample:
-      'The Urgell canal opened in the 1860s and turned a dry plain in western Catalonia into farmland. Its water reaches dozens of towns, and today the region grows a large share of the fruit produced in the country. Modernising the irrigation network is one of the main public works planned for the coming years.',
-    submit: 'Processa el text',
-    copy: 'Copia el resultat',
-    copied: 'Copiat',
-    result: 'Resultat',
-    status: {
-      tooShort: 'Escriu com a mínim 15 caràcters.',
-      working: 'S’està processant el text…',
-      waking: 'El servidor s’està engegant. Pot trigar cosa d’un minut.',
-      rateLimited: 'Massa peticions en un minut. Espera un moment i torna-ho a provar.',
-      timeout: 'El servidor ha trigat massa a respondre. Torna-ho a provar: ara ja hauria d’estar engegat.',
-      failed: 'L’API no ha pogut processar el text. Torna-ho a provar d’aquí a uns minuts.',
     },
   },
+  solar: {
+    map: 'Mapa de Catalunya amb una columna per comarca. L’alçada és la potència instal·lada d’autoconsum solar.',
+    year: 'Any',
+    play: 'Reprodueix els anys',
+    pause: 'Pausa',
+    total: 'd’autoconsum solar a Catalunya',
+    top: 'Comarques amb més potència',
+    source: 'Dades del projecte: ICAEN, Generalitat de Catalunya',
+    drag: 'Arrossega per girar-lo',
+  },
+  watch: {
+    label: 'Simulació del rellotge',
+    try: 'Digues-li alguna cosa',
+    phrases: [
+      { said: 'Avísame mañana a las 10', days: 1, hour: '10:00' },
+      { said: 'Avísame ayer a las 9', days: -1, hour: '09:00' },
+      { said: 'Avísame mañana', days: 1, hour: null },
+    ],
+    yes: 'Sí',
+    no: 'No',
+    steps: { understood: 'El model interpreta', checked: 'El codi comprova', confirmed: 'El granger confirma' },
+    note: 'El rellotge parla castellà, amb les regles i els missatges reals.',
+  },
+  sat: { label: 'Regles del problema. Les que brillen estan trencades.', broken: 'regles trencades', flips: 'canvis', again: 'Problema nou', solved: 'Resolt', running: 'Resolent' },
+  api: { label: 'Eines de l’API', request: 'Petició', response: 'Resposta' },
+  stack: {
+    title: 'Tecnologies',
+    intro: 'Tria una eina per veure quins projectes la fan servir.',
+    all: 'Totes',
+    groups: { languages: 'Llenguatges', backend: 'Backend', ai: 'IA', web: 'Web', infra: 'Infraestructura' },
+    usedIn: 'La fan servir',
+    filter: 'Filtra per tipus',
+  },
   experience: {
-    title: 'Experiència',
+    title: 'Experiència IT',
+    now: 'Ara',
     jobs: [
       {
         role: 'Desenvolupador de software',
         company: 'Teixidó Associats',
         dates: 'Des de l’octubre de 2026',
         place: 'Balaguer',
-        points: [
-          'Desenvolupo agents d’IA per als departaments de l’empresa.',
-          'Creo i mantinc aplicacions web internes.',
-          'Automatitzo tasques i processos repetitius.',
-          'Dono suport informàtic a l’equip amb incidències, equips i usuaris.',
+        tasks: [
+          { icon: 'bot', text: 'Agents d’IA per als departaments de l’empresa' },
+          { icon: 'app', text: 'Aplicacions web internes' },
+          { icon: 'workflow', text: 'Automatització de tasques repetitives' },
+          { icon: 'support', text: 'Suport informàtic a l’equip' },
         ],
       },
       {
@@ -150,39 +142,43 @@ export const ca: Content = {
         company: 'Grup Voltes',
         dates: 'De juny a agost de 2026',
         place: 'Balaguer',
-        points: [
-          'Vaig resoldre incidències de maquinari i programari, en persona i en remot.',
-          'Amb altres companys de pràctiques, vaig entrevistar empleats per detectar tasques repetitives i vam fer prototips per automatitzar-ne algunes.',
-          'Vaig preparar portàtils, mòbils, tauletes i impressores, i vaig escriure manuals dels procediments habituals.',
+        tasks: [
+          { icon: 'repair', text: 'Incidències de maquinari i programari, en persona i en remot' },
+          { icon: 'research', text: 'Entrevistes amb empleats per detectar tasques repetitives, i prototips per automatitzar-les' },
+          { icon: 'devices', text: 'Portàtils, mòbils, tauletes i impressores a punt, amb manuals' },
         ],
       },
     ],
     educationTitle: 'Formació',
     education: [
-      {
-        title: 'Grau en Enginyeria Informàtica, computació i IA',
-        place: 'Universitat de Lleida',
-        dates: 'De 2023 a 2027 (previst)',
-      },
+      { title: 'Enginyeria Informàtica, computació i IA', place: 'Universitat de Lleida', dates: 'De 2023 a 2027 (previst)' },
       { title: 'Batxillerat científic i tecnològic', place: 'Institut Ciutat de Balaguer', dates: 'De 2021 a 2023' },
     ],
     languagesTitle: 'Idiomes',
-    languages: ['Català i castellà, natius', 'Anglès, B2 First (Cambridge, 2022)'],
-    skillsTitle: 'Amb què treballo',
-    skills: [
-      { name: 'Llenguatges', items: 'Python, Java, JavaScript, TypeScript, C, SQL' },
-      { name: 'Backend', items: 'FastAPI, Django, Flask, Spring Boot, gRPC, PostgreSQL' },
-      { name: 'IA', items: 'Agents LLM, models de Hugging Face, algorismes de cerca' },
-      { name: 'Web', items: 'Astro, Tailwind CSS, Thymeleaf, Bootstrap' },
-      { name: 'Infraestructura', items: 'Docker, Linux, Git, GitHub Actions, Cloudflare, AWS' },
+    languages: [
+      { name: 'Català', level: 'Natiu' },
+      { name: 'Castellà', level: 'Natiu' },
+      { name: 'Anglès', level: 'B2 First, Cambridge' },
     ],
   },
   contact: {
     title: 'Parlem',
-    text: 'El correu és la manera més ràpida de trobar-me. Responc en català, castellà o anglès.',
-    copyEmail: 'Copia l’adreça',
+    text: 'Responc en català, castellà o anglès.',
+    word: 'HOLA',
+    copy: 'Copia l’adreça',
     copied: 'Copiada',
-    cv: 'CV en català (PDF)',
+    cvTitle: 'El meu CV en una pàgina',
+    download: 'Descarrega el CV en',
+  },
+  palette: {
+    title: 'Cerca a la web',
+    placeholder: 'Ves a una secció, un projecte o una acció',
+    empty: 'No hi ha cap resultat. Prova «projectes» o «CV».',
+    go: 'Ves a',
+    actions: 'Accions',
+    copyEmail: 'Copia l’adreça de correu',
+    cv: 'Descarrega el CV',
+    theme: 'Canvia el tema',
   },
   notFound: {
     title: 'Aquesta pàgina no existeix',

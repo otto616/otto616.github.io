@@ -1,0 +1,188 @@
+---
+import type { Lang } from '../i18n/types';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import Plus from '@lucide/astro/icons/plus';
+import X from '@lucide/astro/icons/x';
+import { projects, type ProjectId } from '../data/projects';
+import { stack } from '../data/stack';
+import { content } from '../i18n';
+import Github from './Github.astro';
+import Tech from './Tech.astro';
+
+interface Props {
+  lang: Lang;
+  id: ProjectId;
+}
+
+const { lang, id } = Astro.props;
+const { projects: t } = content[lang];
+const text = t.items[id];
+const project = projects[id];
+const code = 'code' in project ? project.code : undefined;
+const site = 'site' in project ? project.site : undefined;
+---
+
+<article class:list={['tile', id]} id={`project-${id}`}>
+  <header>
+    <h3>{text.name}</h3>
+    <p>{text.summary}</p>
+    <div class="actions">
+      <button class="pill" type="button" popovertarget={`details-${id}`}>
+        <Plus aria-hidden="true" />{t.details}<span class="visually-hidden">: {text.name}</span>
+      </button>
+      {code && <a class="pill quiet" href={code}><Github />{t.code}<span class="visually-hidden">: {text.name}</span></a>}
+      {site && <a class="pill quiet" href={site}><ArrowUpRight aria-hidden="true" />{t.visit}<span class="visually-hidden">: {text.name}</span></a>}
+    </div>
+  </header>
+  <slot />
+  <div class="details" id={`details-${id}`} popover>
+    <h4>{text.name}</h4>
+    <p>{text.context}</p>
+    <ul class="points">{text.points.map((point) => <li>{point}</li>)}</ul>
+    <ul class="tools">{project.stack.map((tech) => <li><Tech id={tech} />{stack[tech].name}</li>)}</ul>
+    <button class="pill" type="button" popovertarget={`details-${id}`} popovertargetaction="hide"><X aria-hidden="true" />{t.close}</button>
+  </div>
+</article>
+
+<style>
+  .tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: clip;
+    border-radius: var(--tile);
+    background: var(--field);
+    color: var(--on);
+    --focus: var(--on);
+    scroll-margin-top: 1rem;
+  }
+
+  header {
+    position: relative;
+    z-index: 2;
+    padding: clamp(1.25rem, 2.2vw, 2.25rem);
+    padding-bottom: 0;
+  }
+
+  h3 {
+    font-size: clamp(1.75rem, 3.1vw, 3rem);
+  }
+
+  header p {
+    max-width: 30em;
+    margin-top: 0.85rem;
+    font-size: clamp(1.0625rem, 1.3vw, 1.1875rem);
+    line-height: 1.4;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.15rem;
+    --pill: var(--on);
+    --pill-ink: var(--field);
+  }
+
+  .quiet {
+    --pill: color-mix(in srgb, var(--on) 14%, var(--field));
+    --pill-ink: var(--on);
+  }
+
+  .details {
+    width: min(38rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    border: 0;
+    border-radius: var(--tile);
+    background: var(--bg);
+    color: var(--ink);
+    --focus: var(--ink);
+    opacity: 0;
+    transform: scale(0.96);
+    transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out), overlay 180ms allow-discrete, display 180ms allow-discrete;
+  }
+
+  .details:popover-open {
+    opacity: 1;
+    transform: none;
+    transition-duration: 260ms;
+  }
+
+  @starting-style {
+    .details:popover-open {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+
+  .details::backdrop {
+    background: rgb(0 0 0 / 0.55);
+  }
+
+  h4 {
+    margin: 0;
+    font: 400 clamp(1.625rem, 4vw, 2.25rem) / 1.05 var(--display);
+    letter-spacing: -0.025em;
+  }
+
+  h4 + p {
+    margin-top: 0.6rem;
+    color: var(--muted);
+  }
+
+  .points {
+    display: grid;
+    gap: 0.75rem;
+    margin-block: 1.5rem;
+  }
+
+  .points li {
+    position: relative;
+    padding-left: 1.5rem;
+  }
+
+  .points li::before {
+    content: '';
+    position: absolute;
+    top: 0.5em;
+    left: 0;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 0.15rem;
+    background: var(--field);
+  }
+
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .tools li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.8rem 0.4rem 0.4rem;
+    border-radius: 99px;
+    background: var(--surface);
+    font-weight: 600;
+  }
+
+  .tools :global(img) {
+    width: 1.875rem;
+    height: 1.875rem;
+    padding: 0.3rem;
+    border-radius: 50%;
+    background: #fff;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .details {
+      transform: none !important;
+    }
+  }
+</style>

@@ -1,9 +1,14 @@
 ---
-import { Image } from 'astro:assets';
 import type { Lang } from '../i18n/types';
+import Download from '@lucide/astro/icons/download';
+import Mail from '@lucide/astro/icons/mail';
+import { Image } from 'astro:assets';
+import still from '../assets/portrait-dots.png';
+import portrait from '../data/portrait.json';
 import { content } from '../i18n';
 import { email, github, languages, linkedin } from '../i18n/site';
-import photo from '../assets/otto.jpg';
+import Github from './Github.astro';
+import Linkedin from './Linkedin.astro';
 
 interface Props {
   lang: Lang;
@@ -13,103 +18,245 @@ const { lang } = Astro.props;
 const { hero } = content[lang];
 ---
 
-<section class="hero blossom">
-  <div class="wrap grid">
-    <div class="text">
-      <h1>{hero.title}</h1>
-      <p class="intro">{hero.intro}</p>
-      <div class="actions">
-        <a class="button primary" href={languages[lang].cv} download>{hero.cv}</a>
-        <a class="button" href={`mailto:${email}`}>{hero.email}</a>
-      </div>
-      <p class="profiles">
-        <a href={github}>GitHub</a>
-        <a href={linkedin}>LinkedIn</a>
-      </p>
+<section class="hero" id="home">
+  <figure role="img" aria-label={hero.portrait} style={`aspect-ratio: ${portrait.cols} / ${portrait.rows}`}>
+    <canvas data-portrait></canvas>
+    <Image src={still} alt="" width={960} loading="lazy" />
+  </figure>
+  <noscript><style is:inline>.hero figure img { display: block !important; }</style></noscript>
+  <div class="wrap text">
+    <h1>
+      {
+        hero.title.map((part, i) => {
+          if (typeof part !== 'string') return null;
+          const next = hero.title[i + 1];
+          if (typeof next !== 'object') return part;
+          // The chip stays on the same line as the word before it.
+          const words = part.split(' ');
+          const last = words.pop();
+          return (
+            <Fragment>
+              {words.map((word) => `${word} `).join('')}
+              <span class="keep">
+                {last}{' '}
+                <span class:list={['chip', next.chip]} aria-hidden="true">
+                  {next.chip === 'server' ? [0, 1, 2].map(() => <b><i /><i /></b>) : [0, 1, 2, 3, 4].map(() => <i />)}
+                </span>
+              </span>{' '}
+            </Fragment>
+          );
+        })
+      }
+    </h1>
+    <p>{hero.intro}</p>
+    <div class="actions">
+      <a class="pill main" href={languages[lang].cv} download><Download aria-hidden="true" />{hero.cv}</a>
+      <a class="pill" href={`mailto:${email}`}><Mail aria-hidden="true" />{hero.email}</a>
+      <a class="pill round" href={github} aria-label="GitHub"><Github /></a>
+      <a class="pill round" href={linkedin} aria-label="LinkedIn"><Linkedin /></a>
     </div>
-    <Image
-      class="photo"
-      src={photo}
-      alt={hero.photoAlt}
-      widths={[320, 480, 640, 900]}
-      sizes="(max-width: 56rem) 70vw, 30rem"
-      loading="eager"
-      fetchpriority="high"
-    />
   </div>
 </section>
 
 <style>
   .hero {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: max(38rem, 100svh);
     overflow: clip;
+    background: var(--blue);
+    color: #fff;
+    --focus: var(--yellow);
   }
 
-  .grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-    align-items: end;
-    gap: clamp(1rem, 4vw, 4rem);
+  figure {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    height: min(94%, 62vw);
+  }
+
+  canvas {
+    width: 100%;
+    height: 100%;
+  }
+
+  figure img {
+    position: absolute;
+    inset: 0;
+    display: none;
+    width: 100%;
+    height: 100%;
+  }
+
+  figure.still img {
+    display: block;
   }
 
   .text {
-    align-self: center;
-    padding-block: clamp(2.5rem, 6vw, 5.5rem);
+    position: relative;
+    width: 100%;
+    padding-block: 6rem clamp(5.5rem, 12vh, 7.5rem);
+    pointer-events: none;
+  }
+
+  .text > * {
+    pointer-events: auto;
   }
 
   h1 {
-    font-size: clamp(2.5rem, 6.2vw, 5rem);
-    font-weight: 800;
-    line-height: 1;
-    letter-spacing: -0.035em;
+    width: fit-content;
+    max-width: 8.6em;
+    font-size: clamp(2.375rem, min(6.1vw, 11.5vh), 7rem);
+    text-wrap: wrap;
+    line-height: 0.98;
   }
 
-  .intro {
-    max-width: 38rem;
+  p {
+    max-width: 31em;
     margin-top: 1.75rem;
-    font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
-    line-height: 1.5;
+    font-size: clamp(1.0625rem, 1.45vw, 1.3125rem);
+    line-height: 1.45;
   }
 
   .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 2rem;
+    gap: 0.5rem;
+    margin-top: 1.75rem;
+    --pill: #0b0d1c;
+    --pill-ink: #fff;
   }
 
-  .profiles {
-    display: flex;
-    gap: 1.5rem;
-    margin-top: 1rem;
+  .main {
+    --pill: #fff;
+    --pill-ink: #0b0d1c;
   }
 
-  .profiles a {
+  .keep {
+    white-space: nowrap;
+  }
+
+  .chip {
     display: inline-flex;
     align-items: center;
-    min-height: 2.75rem;
-    font-weight: 600;
+    justify-content: center;
+    width: 1.35em;
+    height: 0.78em;
+    border-radius: 0.24em;
+    margin-top: 0.14em;
+    vertical-align: top;
   }
 
-  /* The edges fade out because the backdrop of the photo is not perfectly even. */
-  .photo {
-    width: 100%;
-    mask-image: linear-gradient(to right, transparent, #000 16% 84%, transparent),
-      linear-gradient(to bottom, transparent, #000 14%);
-    mask-composite: intersect;
+  .server {
+    flex-direction: column;
+    gap: 0.07em;
+    background: var(--yellow);
   }
 
-  @media (max-width: 56rem) {
-    .grid {
-      grid-template-columns: minmax(0, 1fr);
+  .server b {
+    display: flex;
+    align-items: center;
+    gap: 0.05em;
+    width: 0.95em;
+    height: 0.14em;
+    padding-inline: 0.05em;
+    border-radius: 0.05em;
+    background: #0b0d1c;
+  }
+
+  .server i {
+    width: 0.06em;
+    height: 0.06em;
+    border-radius: 50%;
+    background: var(--yellow);
+    animation: blink 1.6s steps(2, jump-none) infinite;
+  }
+
+  .server b:nth-child(2) i {
+    animation-delay: -0.5s;
+  }
+
+  .server b:nth-child(3) i,
+  .server i + i {
+    animation-delay: -1.1s;
+  }
+
+  .agent {
+    gap: 0.09em;
+    border-radius: 99px;
+    background: #fff;
+  }
+
+  .agent i {
+    width: 0.085em;
+    height: 0.46em;
+    border-radius: 99px;
+    background: var(--blue);
+    animation: voice 1.1s var(--ease-in-out) infinite alternate;
+  }
+
+  .agent i:nth-child(1),
+  .agent i:nth-child(5) {
+    height: 0.2em;
+  }
+
+  .agent i:nth-child(2n) {
+    height: 0.34em;
+    animation-delay: -0.5s;
+  }
+
+  .agent i:nth-child(3) {
+    animation-delay: -0.8s;
+  }
+
+  @keyframes blink {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0.25;
+    }
+  }
+
+  @keyframes voice {
+    from {
+      transform: scaleY(1.15);
+    }
+    to {
+      transform: scaleY(0.4);
+    }
+  }
+
+  @media (max-width: 52rem) {
+    .hero {
+      min-height: 0;
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    figure {
+      position: relative;
+      order: 2;
+      align-self: center;
+      width: min(128%, 38rem);
+      height: auto;
+      margin-top: -1.5rem;
     }
 
     .text {
-      padding-bottom: 0;
+      padding-block: 6.5rem 0;
     }
 
-    .photo {
-      width: min(80%, 22rem);
-      margin-inline: auto;
+    h1 {
+      font-size: clamp(2.25rem, 10.6vw, 5.5rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chip i {
+      animation: none;
     }
   }
 </style>

@@ -1,11 +1,13 @@
 ---
 import type { Lang } from '../i18n/types';
 import Layout from '../layouts/Layout.astro';
+import Contact from './Contact.astro';
+import Experience from './Experience.astro';
 import Header from './Header.astro';
 import Hero from './Hero.astro';
-import Work from './Work.astro';
-import Experience from './Experience.astro';
-import Contact from './Contact.astro';
+import Palette from './Palette.astro';
+import Projects from './Projects.astro';
+import Stack from './Stack.astro';
 
 interface Props {
   lang: Lang;
@@ -16,10 +18,15 @@ const { lang } = Astro.props;
 
 <Layout lang={lang}>
   <Header lang={lang} />
-  <main id="main" tabindex="-1">
+  <main>
     <Hero lang={lang} />
-    <Work lang={lang} />
+    <Projects lang={lang} />
+    <Stack lang={lang} />
     <Experience lang={lang} />
   </main>
   <Contact lang={lang} />
+  <Palette lang={lang} />
+  <script>
+    import '../scripts/page';
+  </script>
 </Layout>

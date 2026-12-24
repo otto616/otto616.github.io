@@ -1,0 +1,876 @@
+---
+import type { Lang } from '../i18n/types';
+import AudioLines from '@lucide/astro/icons/audio-lines';
+import Check from '@lucide/astro/icons/check';
+import Hand from '@lucide/astro/icons/hand';
+import Pause from '@lucide/astro/icons/pause';
+import Play from '@lucide/astro/icons/play';
+import RotateCcw from '@lucide/astro/icons/rotate-ccw';
+import ShieldCheck from '@lucide/astro/icons/shield-check';
+import X from '@lucide/astro/icons/x';
+import { Image } from 'astro:assets';
+import animaShot from '../assets/anima-brodada.jpg';
+import dealShot from '../assets/dealhunter.jpg';
+import { content } from '../i18n';
+import Tile from './Tile.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const { projects: t, solar, watch, sat, api } = content[lang];
+
+// Shapes from models/schemas.py in the API repository.
+const tools = [
+  { path: 'summarize', answer: '"summary": string' },
+  { path: 'titles', answer: '"titles": string[]' },
+  { path: 'hashtags', answer: '"hashtags": string[]' },
+  { path: 'translate', answer: '"translated": string' },
+];
+---
+
+<section class="wrap projects" id="projects" tabindex="-1">
+  <div class="heading">
+    <h2>{t.title}</h2>
+    <p class="lead">{t.intro}</p>
+  </div>
+
+  <div class="board">
+    <Tile lang={lang} id="watt">
+      <div class="solar" data-solar>
+        <div class="map">
+          <canvas role="img" aria-label={solar.map}></canvas>
+          <span class="tip" data-tip aria-hidden="true" hidden></span>
+          <span class="hint" aria-hidden="true"><Hand />{solar.drag}</span>
+        </div>
+        <div class="figures">
+        <div class="total">
+          <strong><span data-total></span> MW</strong>
+          <p>{solar.total}</p>
+        </div>
+        <div class="ranking">
+          <p>{solar.top}</p>
+          <ol data-top></ol>
+        </div>
+        <div class="years">
+          <button class="pill round" type="button" data-play={solar.play} data-pause={solar.pause} aria-label={solar.play}
+            ><Play class="play" aria-hidden="true" /><Pause class="pause" aria-hidden="true" /></button
+          >
+          <input type="range" min="0" max="10" value="0" step="1" aria-label={solar.year} />
+          <output data-year></output>
+        </div>
+        <small>{solar.source}</small>
+        </div>
+      </div>
+    </Tile>
+
+    <Tile lang={lang} id="voice">
+      <div class="watch" data-watch>
+        <div class="device" role="group" aria-label={watch.label}>
+          <div class="screen" data-screen data-view="menu" lang="es">
+            <div class="menu">
+              <span data-date></span>
+              <strong data-clock></strong>
+              <b>Recordatorio</b>
+            </div>
+            <div class="recording">
+              <span><i></i>Grabando</span>
+              <strong data-timer>0:00,0</strong>
+              <div>{Array.from({ length: 15 }, (_, i) => <i style={`--i:${i}`} />)}</div>
+            </div>
+            <div class="thinking">
+              <strong>Pensando</strong>
+              <div>{Array.from({ length: 5 }, (_, i) => <i style={`--i:${i}`} />)}</div>
+            </div>
+            <div class="chat" data-chat role="log"></div>
+          </div>
+        </div>
+        <div class="talk">
+          <ol>
+            <li data-step><AudioLines aria-hidden="true" />{watch.steps.understood}</li>
+            <li data-step><ShieldCheck class="shield" aria-hidden="true" /><X class="cross" aria-hidden="true" />{watch.steps.checked}</li>
+            <li data-step><Check aria-hidden="true" />{watch.steps.confirmed}</li>
+          </ol>
+          <p>{watch.try}</p>
+          <div class="phrases" lang="es">
+            {
+              watch.phrases.map(({ said, days, hour }) => (
+                <button class="pill" type="button" data-said={said} data-days={days} data-hour={hour}>
+                  {said}
+                </button>
+              ))
+            }
+          </div>
+          <div class="phrases answers" lang="es" data-answers>
+            <button class="pill" type="button" data-answer="yes" disabled>{watch.yes}</button>
+            <button class="pill" type="button" data-answer="no" disabled>{watch.no}</button>
+          </div>
+          <small>{watch.note}</small>
+        </div>
+      </div>
+    </Tile>
+
+    <Tile lang={lang} id="sat">
+      <div class="sat" data-sat data-running={sat.running} data-done={sat.solved}>
+        <canvas role="img" aria-label={sat.label}></canvas>
+        <div class="numbers">
+          <p><strong data-broken></strong>{sat.broken}</p>
+          <p><strong data-flips></strong>{sat.flips}</p>
+          <span data-state></span>
+          <button class="pill" type="button" data-again><RotateCcw aria-hidden="true" />{sat.again}</button>
+        </div>
+      </div>
+    </Tile>
+
+    <Tile lang={lang} id="anima">
+      <div class="anima" data-sew>
+        <div class="browser">
+          <span aria-hidden="true"><i></i><i></i><i></i><b>animabrodada.com</b></span>
+          <Image src={animaShot} alt="" widths={[600, 1000, 1500]} sizes="(max-width: 60rem) 92vw, 54vw" />
+        </div>
+        <canvas aria-hidden="true"></canvas>
+      </div>
+    </Tile>
+
+    <Tile lang={lang} id="dealHunter">
+      <div class="deal"><Image src={dealShot} alt="" widths={[700, 1200]} sizes="(max-width: 60rem) 120vw, 60vw" /></div>
+    </Tile>
+
+    <Tile lang={lang} id="api">
+      <div class="api" data-api>
+        <div role="group" aria-label={api.label}>
+          {
+            tools.map(({ path, answer }, i) => (
+              <button type="button" data-tool aria-pressed={i === 0 ? 'true' : 'false'}>
+                /{path}
+                <template>
+                  <span>{api.request}</span>
+                  <code>{`POST /api/ai/${path}\n{ "text": string }`}</code>
+                  <span>{api.response}</span>
+                  <code>{`200 OK\n{ ${answer} }`}</code>
+                </template>
+              </button>
+            ))
+          }
+        </div>
+        <pre data-output tabindex="0"><span>{api.request}</span><code>{`POST /api/ai/${tools[0].path}\n{ "text": string }`}</code><span>{api.response}</span><code>{`200 OK\n{ ${tools[0].answer} }`}</code></pre>
+      </div>
+    </Tile>
+  </div>
+</section>
+
+<style>
+  .projects {
+    padding-block: var(--section);
+    outline: none;
+  }
+
+  .heading {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    align-items: end;
+    gap: 1.25rem 3rem;
+    margin-bottom: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+
+  .board > :global(.watt) {
+    grid-column: span 12;
+    --field: #00362a;
+    --on: #fff;
+  }
+
+  .board > :global(.voice) {
+    grid-column: span 7;
+    --field: #a8cdf6;
+    --on: #04182b;
+  }
+
+  .board > :global(.sat) {
+    grid-column: span 5;
+    --field: #ff5f2b;
+    --on: #2b0900;
+  }
+
+  .board > :global(.anima) {
+    grid-column: span 7;
+    --field: #ffcfdd;
+    --on: #3d0a20;
+  }
+
+  .board > :global(.dealHunter) {
+    grid-column: span 5;
+    --field: #241a52;
+    --on: #fff;
+  }
+
+  .board > :global(.api) {
+    grid-column: span 12;
+    --field: #d8cbff;
+    --on: #1d0f4a;
+  }
+
+  small {
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+
+  /* WattPerWeather */
+  .board > :global(.watt) {
+    display: grid;
+    grid-template-columns: minmax(0, 25rem) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .solar {
+    display: contents;
+  }
+
+  .map {
+    position: relative;
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+
+  .figures {
+    display: grid;
+    align-content: end;
+    gap: 1.75rem;
+    padding: clamp(1.25rem, 2.2vw, 2.25rem);
+  }
+
+  .map canvas {
+    width: 100%;
+    height: clamp(30rem, 58vw, 52rem);
+    cursor: grab;
+    touch-action: pan-y;
+  }
+
+  .map canvas:active {
+    cursor: grabbing;
+  }
+
+  .tip {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 0.4rem 0.7rem;
+    border-radius: 0.6rem;
+    background: #fff;
+    color: #00362a;
+    font-weight: 600;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .hint {
+    position: absolute;
+    top: clamp(1.25rem, 2.2vw, 2.25rem);
+    right: clamp(1.25rem, 2.2vw, 2.25rem);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: opacity 200ms ease;
+  }
+
+  .hint :global(svg) {
+    width: 1.2rem;
+  }
+
+  [data-dragged] .hint {
+    opacity: 0;
+  }
+
+  .total strong {
+    display: block;
+    font: 400 clamp(2.5rem, 4.2vw, 3.75rem) / 1 var(--display);
+    letter-spacing: -0.03em;
+    color: var(--yellow);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .total p {
+    margin-top: 0.4rem;
+  }
+
+  .ranking p {
+    margin-bottom: 0.6rem;
+    font-weight: 600;
+  }
+
+  .ranking ol {
+    display: grid;
+    gap: 0.55rem;
+    min-height: 9.6rem;
+  }
+
+  .ranking :global(li) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.25rem;
+    line-height: 1.2;
+  }
+
+  .ranking :global(b) {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ranking :global(i) {
+    grid-column: 1 / -1;
+    height: 0.4rem;
+    border-radius: 99px;
+    background: var(--yellow);
+    transform-origin: left;
+  }
+
+  .years {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    --pill: #fff;
+    --pill-ink: #00362a;
+  }
+
+  .years input {
+    flex: 1;
+    min-width: 0;
+    height: 2.75rem;
+    accent-color: var(--yellow);
+    cursor: pointer;
+  }
+
+  .years output {
+    font-size: 1.25rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .years :global(.pause),
+  .years [data-on] :global(.play) {
+    display: none;
+  }
+
+  .years [data-on] :global(.pause) {
+    display: block;
+  }
+
+  /* Voice agents */
+  .watch {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1.5rem, 3vw, 3rem);
+    flex: 1;
+    padding: clamp(2rem, 4vw, 3.25rem) clamp(1.25rem, 2.2vw, 2.25rem);
+  }
+
+  .device {
+    position: relative;
+    width: clamp(15.5rem, 21vw, 19rem);
+    aspect-ratio: 0.86;
+    margin-block: 3.5rem;
+    padding: 0.7rem;
+    border-radius: 3.6rem;
+    background: #10141b;
+    box-shadow: inset 0 0 0 2px #39414f;
+  }
+
+  .device::before,
+  .device::after {
+    content: '';
+    position: absolute;
+    left: 17%;
+    z-index: -1;
+    width: 66%;
+    height: 7rem;
+    background: #1b78e2;
+  }
+
+  .device::before {
+    bottom: calc(100% - 1.5rem);
+    border-radius: 1.5rem 1.5rem 0 0;
+  }
+
+  .device::after {
+    top: calc(100% - 1.5rem);
+    border-radius: 0 0 1.5rem 1.5rem;
+  }
+
+  .watch {
+    isolation: isolate;
+  }
+
+  .screen {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 3rem;
+    background: #06121c;
+    color: #fff;
+  }
+
+  .screen > div {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 1.4rem;
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(0.97);
+    transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out), visibility 200ms;
+  }
+
+  .screen[data-view='menu'] .menu,
+  .screen[data-view='recording'] .recording,
+  .screen[data-view='thinking'] .thinking,
+  .screen[data-view='chat'] .chat {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  .menu span {
+    color: #93b3d4;
+  }
+
+  .menu strong {
+    font: 400 3.4rem / 1 var(--display);
+    letter-spacing: -0.04em;
+  }
+
+  .menu b {
+    width: 100%;
+    margin-top: 0.75rem;
+    padding: 0.9rem;
+    border-radius: 1.2rem;
+    background: #93b3d4;
+    color: #06121c;
+    text-align: center;
+  }
+
+  .recording span {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #93b3d4;
+  }
+
+  .recording span i {
+    width: 0.7rem;
+    height: 0.7rem;
+    background: #1b78e2;
+  }
+
+  .recording strong {
+    font: 400 2.5rem / 1 var(--display);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .recording div,
+  .thinking div {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    height: 3.5rem;
+  }
+
+  .recording div i,
+  .thinking div i {
+    width: 0.45rem;
+    height: 100%;
+    background: #1b78e2;
+    transform: scaleY(0.15);
+  }
+
+  .recording div i {
+    animation: bars 420ms ease-in-out calc(var(--i) * -170ms) infinite alternate;
+  }
+
+  .thinking strong {
+    font: 400 1.6rem / 1 var(--display);
+  }
+
+  .thinking div i {
+    width: 0.7rem;
+    background: #93b3d4;
+    animation: bars 380ms ease-in-out calc(var(--i) * 90ms) infinite alternate;
+  }
+
+  .screen:not([data-view='recording']) .recording i,
+  .screen:not([data-view='thinking']) .thinking i {
+    animation-play-state: paused;
+  }
+
+  .screen .chat {
+    align-items: stretch;
+    justify-content: flex-end;
+    gap: 0.45rem;
+    padding: 1.6rem 1.1rem;
+  }
+
+  .chat :global(p) {
+    max-width: 90%;
+    padding: 0.6rem 0.8rem;
+    font-size: 0.9375rem;
+    line-height: 1.25;
+    transition: opacity 240ms var(--ease-out), transform 240ms var(--ease-out);
+
+    @starting-style {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+
+  .chat :global(.farmer) {
+    align-self: flex-end;
+    border-radius: 1rem 1rem 0.2rem;
+    background: #93b3d4;
+    color: #06121c;
+  }
+
+  .chat :global(.agent) {
+    align-self: flex-start;
+    border-radius: 1rem 1rem 1rem 0.2rem;
+    background: #00406e;
+  }
+
+  @keyframes bars {
+    to {
+      transform: scaleY(0.95);
+    }
+  }
+
+  .talk {
+    display: grid;
+    justify-items: start;
+    gap: 0.9rem;
+  }
+
+  .talk ol {
+    display: grid;
+    gap: 0.4rem;
+    width: 100%;
+    margin-bottom: 0.75rem;
+  }
+
+  .talk li {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.5rem 0.9rem 0.5rem 0.5rem;
+    border-radius: 99px;
+    background: rgb(255 255 255 / 0.4);
+    font-weight: 600;
+    line-height: 1.2;
+    transition: background-color 200ms ease;
+  }
+
+  .talk li :global(svg) {
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0.5rem;
+    border-radius: 50%;
+    background: #fff;
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+
+  .talk li[data-state] {
+    background: #fff;
+  }
+
+  .talk li[data-state='ok'] :global(svg) {
+    background: #0a7d4b;
+    color: #fff;
+  }
+
+  .talk li[data-state='now'] :global(svg) {
+    background: var(--yellow);
+  }
+
+  .talk li[data-state='no'] :global(svg) {
+    background: #c42b1c;
+    color: #fff;
+  }
+
+  .talk li :global(.cross),
+  .talk li[data-state='no'] :global(.shield) {
+    display: none;
+  }
+
+  .talk li[data-state='no'] :global(.cross) {
+    display: block;
+  }
+
+  .talk > p {
+    font-weight: 600;
+  }
+
+  .phrases {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    --pill: #04182b;
+    --pill-ink: #fff;
+  }
+
+  .phrases [aria-disabled] {
+    opacity: 0.55;
+    cursor: progress;
+  }
+
+  .answers {
+    --pill: #1450a8;
+    transition: opacity 180ms var(--ease-out);
+  }
+
+  .answers:not([data-open]) {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  /* SAT solver */
+  .sat {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 1.5rem;
+    padding: clamp(1.25rem, 2.2vw, 2.25rem);
+  }
+
+  .sat canvas {
+    width: 100%;
+    aspect-ratio: 28 / 20;
+  }
+
+  .numbers {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.75rem 1.75rem;
+  }
+
+  .numbers strong {
+    display: block;
+    min-width: 2.2ch;
+    font: 400 clamp(2rem, 3.4vw, 3rem) / 1 var(--display);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .numbers span {
+    display: none;
+  }
+
+  [data-solved] .numbers span {
+    display: inline-flex;
+    align-items: center;
+    height: 2.875rem;
+    padding-inline: 1rem;
+    border-radius: 99px;
+    background: #fff3b0;
+    font-weight: 700;
+  }
+
+  .numbers .pill {
+    margin-left: auto;
+    --pill: #2b0900;
+    --pill-ink: #fff;
+  }
+
+  /* Ànima Brodada */
+  .anima {
+    position: relative;
+    flex: 1;
+    padding: clamp(1.5rem, 3vw, 3rem) clamp(1.25rem, 2.2vw, 2.25rem) 0;
+  }
+
+  .anima canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .browser {
+    overflow: hidden;
+    border-radius: 1rem 1rem 0 0;
+    background: #fff;
+    box-shadow: 0 1rem 3rem rgb(61 10 32 / 0.25);
+  }
+
+  .browser span {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.7rem 0.9rem;
+    color: #3d0a20;
+    font-size: 0.875rem;
+  }
+
+  .browser i {
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 50%;
+    background: #ffcfdd;
+  }
+
+  .browser b {
+    margin-left: 0.6rem;
+    font-weight: 600;
+  }
+
+  .browser :global(img) {
+    width: 100%;
+  }
+
+  /* DealHunter */
+  .deal {
+    flex: 1;
+    min-height: 19rem;
+    perspective: 1100px;
+  }
+
+  .deal :global(img) {
+    width: 150%;
+    max-width: none;
+    margin: 2.5rem 0 0 12%;
+    border-radius: 0.9rem;
+    box-shadow: 0 1.5rem 3.5rem rgb(0 0 0 / 0.5);
+    transform: rotateX(28deg) rotateZ(-14deg);
+    transform-origin: top left;
+    transition: transform 600ms var(--ease-out);
+  }
+
+  /* AI Creator API */
+  .board > :global(.api) {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    align-items: center;
+  }
+
+  .board > :global(.api > header) {
+    padding-bottom: clamp(1.25rem, 2.2vw, 2.25rem);
+  }
+
+  .api {
+    margin: clamp(1.25rem, 2.2vw, 2.25rem);
+    overflow: hidden;
+    border-radius: 1.1rem;
+    background: #160b38;
+    color: #fff;
+    --focus: var(--yellow);
+  }
+
+  .api > div {
+    display: flex;
+    overflow-x: auto;
+    padding: 0.5rem;
+    background: #26175a;
+  }
+
+  .api button {
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color 160ms ease;
+  }
+
+  .api button:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .api button[aria-pressed='true'] {
+    background: #d8cbff;
+    color: #160b38;
+  }
+
+  .api pre {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1rem 1.5rem;
+    margin: 0;
+    padding: 1.4rem;
+    overflow-x: auto;
+    font: inherit;
+  }
+
+  .api :global(pre span) {
+    color: #b9a6ff;
+  }
+
+  .api :global(code) {
+    font: 0.9375rem/1.55 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    white-space: pre;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .board > :global(.dealHunter:hover) .deal :global(img) {
+      transform: rotateX(16deg) rotateZ(-8deg) translateY(-1rem);
+    }
+  }
+
+  @media (max-width: 68rem) {
+    .board > :global(:is(.voice, .sat, .anima, .dealHunter)) {
+      grid-column: span 12;
+    }
+  }
+
+  @media (max-width: 52rem) {
+    .heading,
+    .board > :global(:is(.api, .watt)) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .map {
+      grid-column: 1;
+      grid-row: auto;
+    }
+
+    .map canvas {
+      height: 21rem;
+    }
+
+    .hint {
+      display: none;
+    }
+
+    .api {
+      margin-top: 0;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .watch {
+      grid-template-columns: minmax(0, 1fr);
+      padding-top: 1rem;
+    }
+
+    .device {
+      justify-self: center;
+      margin-block: 5rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .screen i,
+    .deal :global(img) {
+      animation: none !important;
+      transition: none;
+    }
+  }
+</style>

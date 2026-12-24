@@ -1,5 +1,14 @@
 ---
-import type { Lang } from '../i18n/types';
+import type { Job, Lang } from '../i18n/types';
+import AppWindow from '@lucide/astro/icons/app-window';
+import Bot from '@lucide/astro/icons/bot';
+import GraduationCap from '@lucide/astro/icons/graduation-cap';
+import Headset from '@lucide/astro/icons/headset';
+import Languages from '@lucide/astro/icons/languages';
+import ClipboardList from '@lucide/astro/icons/clipboard-list';
+import MonitorSmartphone from '@lucide/astro/icons/monitor-smartphone';
+import Workflow from '@lucide/astro/icons/workflow';
+import Wrench from '@lucide/astro/icons/wrench';
 import { content } from '../i18n';
 
 interface Props {
@@ -7,133 +16,233 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const { experience } = content[lang];
+const { experience: t } = content[lang];
+const icons: Record<Job['tasks'][number]['icon'], typeof Bot> = {
+  bot: Bot,
+  app: AppWindow,
+  workflow: Workflow,
+  support: Headset,
+  devices: MonitorSmartphone,
+  research: ClipboardList,
+  repair: Wrench,
+};
 ---
 
-<section id="experience" class="section">
+<section class="experience" id="experience" tabindex="-1">
   <div class="wrap">
-    <h2>{experience.title}</h2>
-    <div class="jobs">
-      {
-        experience.jobs.map((job) => (
-          <article>
-            <div>
-              <p class="dates">{job.dates}</p>
-              <p class="muted">{job.place}</p>
-            </div>
-            <div>
-              <h3>{job.role}</h3>
-              <p class="company">{job.company}</p>
-              <ul>
-                {job.points.map((point) => (
-                  <li>{point}</li>
-                ))}
-              </ul>
-            </div>
-          </article>
-        ))
-      }
-    </div>
-
-    <div class="columns">
+    <h2>{t.title}</h2>
+    {
+      t.jobs.map((job, index) => (
+        <article class:list={{ current: index === 0 }}>
+          <div class="who">
+            <h3>{job.company}</h3>
+            <p class="role">{job.role}</p>
+            <p>
+              {index === 0 && <b>{t.now}</b>}
+              {job.dates}
+            </p>
+            <p>{job.place}</p>
+          </div>
+          <ul style={`--count: ${job.tasks.length === 4 ? 2 : 3}`}>
+            {job.tasks.map(({ icon, text }) => {
+              const Icon = icons[icon];
+              return (
+                <li>
+                  <Icon aria-hidden="true" />
+                  {text}
+                </li>
+              );
+            })}
+          </ul>
+        </article>
+      ))
+    }
+    <div class="more">
       <div>
-        <h3>{experience.skillsTitle}</h3>
-        <dl>
-          {
-            experience.skills.map(({ name, items }) => (
-              <div>
-                <dt>{name}</dt>
-                <dd>{items}</dd>
-              </div>
-            ))
-          }
-        </dl>
+        <h3><GraduationCap aria-hidden="true" />{t.educationTitle}</h3>
+        <ul>
+          {t.education.map(({ title, place, dates }) => <li><strong>{title}</strong><span>{place}</span><span>{dates}</span></li>)}
+        </ul>
       </div>
       <div>
-        <h3>{experience.educationTitle}</h3>
-        <ul class="plain">
-          {
-            experience.education.map(({ title, place, dates }) => (
-              <li>
-                <strong>{title}</strong>
-                <span>{place}</span>
-                <span class="muted">{dates}</span>
-              </li>
-            ))
-          }
-        </ul>
-        <h3 class="languages">{experience.languagesTitle}</h3>
-        <ul class="plain tight">
-          {experience.languages.map((language) => <li>{language}</li>)}
-        </ul>
+        <h3><Languages aria-hidden="true" />{t.languagesTitle}</h3>
+        <ul>{t.languages.map(({ name, level }) => <li><strong>{name}</strong><span>{level}</span></li>)}</ul>
       </div>
     </div>
   </div>
 </section>
 
 <style>
-  .section {
-    background: var(--surface);
+  .experience {
+    padding-block: var(--section);
+    background: #0b0d1c;
+    color: #fff;
+    outline: none;
+    --focus: var(--yellow);
+    --card: #1b1e33;
+  }
+
+  h2 {
+    margin-bottom: clamp(2rem, 4vw, 3.5rem);
   }
 
   article {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
-    gap: 0.75rem 2rem;
-    margin-top: clamp(2rem, 5vw, 3.5rem);
+    grid-template-columns: 5fr 7fr;
+    gap: var(--gap);
+    margin-bottom: var(--gap);
+    padding: var(--gap);
+    border-radius: calc(var(--tile) + var(--gap));
+    background: var(--card);
   }
 
-  .dates,
-  .company,
-  strong,
-  dt {
-    font-weight: 650;
+  .current {
+    background: var(--blue);
   }
 
-  .muted {
-    color: var(--muted);
+  .who {
+    display: flex;
+    flex-direction: column;
+    padding: clamp(0.75rem, 1.6vw, 1.5rem);
+  }
+
+  .who h3 {
+    font-size: clamp(2rem, 4vw, 3.75rem);
+  }
+
+  .role {
+    margin: 0.9rem 0 2.5rem;
+    font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+    font-weight: 600;
+  }
+
+  .role + p {
+    margin-top: auto;
+  }
+
+  .who b {
+    margin-right: 0.4rem;
+    padding: 0.2em 0.7em;
+    border-radius: 99px;
+    background: var(--yellow);
+    color: #0b0d1c;
   }
 
   article ul {
     display: grid;
-    gap: 0.35rem;
-    max-width: 44rem;
-    margin-top: 0.75rem;
-    padding-left: 1.15rem;
+    grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+    gap: calc(var(--gap) * 0.6);
   }
 
-  .columns {
+  article li {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2.25rem;
+    padding: clamp(1rem, 1.6vw, 1.5rem);
+    border-radius: var(--tile);
+    background: rgb(255 255 255 / 0.1);
+    font-size: clamp(1.0625rem, 1.3vw, 1.1875rem);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .current li {
+    background: #fff;
+    color: #0b0d1c;
+  }
+
+  article li :global(svg) {
+    width: 3.25rem;
+    height: 3.25rem;
+    padding: 0.8rem;
+    border-radius: 1rem;
+    background: #fff;
+    color: #0b0d1c;
+  }
+
+  .current li :global(svg) {
+    background: var(--blue);
+    color: #fff;
+  }
+
+  .more {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 3rem clamp(2rem, 6vw, 5rem);
-    margin-top: var(--section);
+    grid-template-columns: 7fr 5fr;
+    gap: var(--gap);
   }
 
-  dl,
-  .plain {
+  .more > div {
+    padding: clamp(1.25rem, 2.4vw, 2.25rem);
+    border-radius: calc(var(--tile) + var(--gap));
+    background: var(--card);
+  }
+
+  .more h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    font-size: clamp(1.375rem, 2vw, 1.75rem);
+  }
+
+  .more h3 :global(svg) {
+    width: 1.75rem;
+    height: 1.75rem;
+    color: var(--yellow);
+  }
+
+  .more ul {
     display: grid;
-    gap: 1rem;
-    margin-top: 1.25rem;
-    list-style: none;
+    gap: 1.25rem;
   }
 
-  .plain.tight {
-    gap: 0.35rem;
+  .more li {
+    display: grid;
+    line-height: 1.4;
   }
 
-  .plain strong,
-  .plain span {
-    display: block;
+  .more div:last-child li {
+    grid-template-columns: 1fr auto;
   }
 
-  .languages {
-    margin-top: 2.5rem;
+  .more strong {
+    font-size: 1.125rem;
   }
 
-  @media (max-width: 48rem) {
+  .more span {
+    color: #c3c7dc;
+  }
+
+  @media (max-width: 60rem) {
     article,
-    .columns {
+    .more {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    .role {
+      margin-bottom: 1.25rem;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    article:not(.current) ul {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    article:not(.current) li {
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 1rem;
+    }
+
+    article:not(.current) li :global(svg) {
+      flex: none;
+    }
+
+    article li {
+      gap: 1.25rem;
     }
   }
 </style>

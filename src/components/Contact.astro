@@ -1,88 +1,191 @@
 ---
 import type { Lang } from '../i18n/types';
+import Check from '@lucide/astro/icons/check';
+import Copy from '@lucide/astro/icons/copy';
+import Download from '@lucide/astro/icons/download';
+import { Image } from 'astro:assets';
+import cvCa from '../assets/cv-ca.png';
+import cvEn from '../assets/cv-en.png';
+import cvEs from '../assets/cv-es.png';
 import { content } from '../i18n';
 import { email, github, languages, linkedin } from '../i18n/site';
+import Github from './Github.astro';
+import Linkedin from './Linkedin.astro';
 
 interface Props {
   lang: Lang;
 }
 
 const { lang } = Astro.props;
-const { contact } = content[lang];
+const { contact: t } = content[lang];
+const pages = { en: cvEn, ca: cvCa, es: cvEs };
+// The page's own language goes in front.
+const order = [lang, ...(Object.keys(languages) as Lang[]).filter((code) => code !== lang)];
 ---
 
-<footer id="contact" class="blossom section">
-  <div class="wrap">
-    <h2>{contact.title}</h2>
-    <p class="text">{contact.text}</p>
-    <p class="email">
-      <a href={`mailto:${email}`}>{email}</a>
-      <button class="button" type="button" id="copy-email" data-email={email} data-copied={contact.copied}>
-        {contact.copyEmail}
-      </button>
-    </p>
-    <ul>
-      <li><a href={linkedin}>LinkedIn</a></li>
-      <li><a href={github}>GitHub</a></li>
-      <li><a href={languages[lang].cv} download>{contact.cv}</a></li>
-    </ul>
-    <p class="legal">Otto Biel Ródenas, {new Date().getFullYear()}</p>
+<footer id="contact" tabindex="-1">
+  <canvas data-word={t.word} aria-hidden="true"></canvas>
+  <div class="wrap body">
+    <div class="write">
+      <h2>{t.title}</h2>
+      <p>{t.text}</p>
+      <a class="email" href={`mailto:${email}`}>{email}</a>
+      <div class="actions">
+        <button class="pill main" type="button" data-copy={email} aria-live="polite">
+          <span class="idle"><Copy aria-hidden="true" />{t.copy}</span>
+          <span class="done"><Check aria-hidden="true" />{t.copied}</span>
+        </button>
+        <a class="pill" href={linkedin}><Linkedin />LinkedIn</a>
+        <a class="pill" href={github}><Github />GitHub</a>
+      </div>
+    </div>
+    <div class="cvs">
+      <h3>{t.cvTitle}</h3>
+      <ul>
+        {
+          order.map((code) => (
+            <li>
+              <a href={languages[code].cv} download aria-label={`${t.download} ${languages[code].name}`}>
+                <Image src={pages[code]} alt="" width={420} />
+                <span><Download aria-hidden="true" />{languages[code].name}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
   </div>
 </footer>
 
-<script>
-  const button = document.querySelector<HTMLButtonElement>('#copy-email')!;
-  const label = button.textContent;
-  button.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(button.dataset.email!);
-      button.textContent = button.dataset.copied!;
-      setTimeout(() => (button.textContent = label), 2000);
-    } catch {
-      // Without clipboard permission, select the address so it can be copied by hand.
-      getSelection()?.selectAllChildren(button.previousElementSibling!);
-    }
-  });
-</script>
-
 <style>
-  .text {
-    max-width: 36rem;
+  footer {
+    overflow: clip;
+    background: var(--blue);
+    color: #fff;
+    outline: none;
+    --focus: var(--yellow);
+  }
+
+  canvas {
+    width: calc(100% - 2 * var(--gutter));
+    margin: clamp(2.5rem, 5vw, 5rem) var(--gutter) 0;
+    aspect-ratio: 190 / 46;
+  }
+
+  .body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 3.5rem clamp(2rem, 5vw, 5rem);
+    padding-block: clamp(2.5rem, 5vw, 5rem) 8rem;
+  }
+
+  h2 + p {
     margin-top: 1rem;
-    font-size: 1.125rem;
+    font-size: 1.1875rem;
   }
 
   .email {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1rem 1.5rem;
+    display: inline-block;
     margin-top: 2rem;
-  }
-
-  .email a {
-    font-size: clamp(1.25rem, 4.6vw, 2.5rem);
-    font-weight: 750;
+    font-size: clamp(1.125rem, 2.7vw, 2.375rem);
+    font-weight: 700;
     letter-spacing: -0.02em;
-    overflow-wrap: anywhere;
+    text-decoration-thickness: 0.08em;
+    text-underline-offset: 0.18em;
   }
 
-  ul {
+  .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem 2rem;
+    gap: 0.5rem;
     margin-top: 1.5rem;
-    list-style: none;
+    --pill: #0b0d1c;
+    --pill-ink: #fff;
   }
 
-  li a {
+  .main {
+    display: inline-grid;
+    --pill: #fff;
+    --pill-ink: #0b0d1c;
+  }
+
+  .main span {
+    grid-area: 1 / 1;
     display: inline-flex;
     align-items: center;
-    min-height: 2.75rem;
-    font-weight: 600;
+    justify-content: center;
+    gap: 0.55em;
+    transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out), filter 180ms var(--ease-out), visibility 180ms;
   }
 
-  .legal {
-    margin-top: 3rem;
+  .main .done,
+  .main[data-done] .idle {
+    opacity: 0;
+    visibility: hidden;
+    filter: blur(2px);
+    transform: scale(0.95);
+  }
+
+  .main[data-done] .done {
+    opacity: 1;
+    visibility: visible;
+    filter: none;
+    transform: none;
+  }
+
+  .cvs h3 {
+    margin-bottom: 1.5rem;
+    font-size: clamp(1.25rem, 1.8vw, 1.625rem);
+  }
+
+  .cvs ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .cvs a {
+    display: grid;
+    gap: 0.6rem;
+    border-radius: 0.6rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .cvs :global(img) {
+    width: 100%;
+    border-radius: 0.5rem;
+    background: #fff;
+    transition: transform 220ms var(--ease-out);
+  }
+
+  .cvs span {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 1.75rem;
+  }
+
+  .cvs span :global(svg) {
+    width: 1.1rem;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .cvs a:hover :global(img) {
+      transform: translateY(-0.6rem) rotate(-1.5deg);
+    }
+  }
+
+  @media (max-width: 60rem) {
+    .body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cvs :global(img) {
+      transform: none !important;
+    }
   }
 </style>
