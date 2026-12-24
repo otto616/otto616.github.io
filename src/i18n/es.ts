@@ -143,7 +143,7 @@ export const es: Content = {
         role: 'Técnico informático, prácticas de verano',
         company: 'Grup Voltes',
         dates: 'De junio a agosto de 2026',
-        place: 'Balaguer',
+        place: 'Térmens',
         tasks: [
           { icon: 'repair', text: 'Incidencias de hardware y software, en persona y en remoto' },
           { icon: 'research', text: 'Entrevistas con empleados para detectar tareas repetitivas, y prototipos para automatizarlas' },

@@ -143,7 +143,7 @@ export const en: Content = {
         role: 'IT Technician, summer internship',
         company: 'Grup Voltes',
         dates: 'June to August 2026',
-        place: 'Balaguer',
+        place: 'Térmens',
         tasks: [
           { icon: 'repair', text: 'Hardware and software issues, in person and remotely' },
           { icon: 'research', text: 'Interviews with employees to find repetitive tasks, and prototypes to automate them' },

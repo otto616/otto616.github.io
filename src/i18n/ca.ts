@@ -143,7 +143,7 @@ export const ca: Content = {
         role: 'Tècnic informàtic, pràctiques d’estiu',
         company: 'Grup Voltes',
         dates: 'De juny a agost de 2026',
-        place: 'Balaguer',
+        place: 'Térmens',
         tasks: [
           { icon: 'repair', text: 'Incidències de maquinari i programari, en persona i en remot' },
           { icon: 'research', text: 'Entrevistes amb empleats per detectar tasques repetitives, i prototips per automatitzar-les' },
