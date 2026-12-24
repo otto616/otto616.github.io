@@ -21,9 +21,9 @@ interface Props {
 const { lang } = Astro.props;
 const { palette: t, nav, projects } = content[lang];
 const places = [
+  { href: '#experience', label: nav.experience, Icon: Briefcase },
   { href: '#projects', label: nav.projects, Icon: LayoutGrid },
   { href: '#stack', label: nav.stack, Icon: Layers },
-  { href: '#experience', label: nav.experience, Icon: Briefcase },
   { href: '#contact', label: nav.contact, Icon: Mail },
   ...projectIds.map((id) => ({ href: `#project-${id}`, label: projects.items[id].name, Icon: ArrowUpRight })),
 ];

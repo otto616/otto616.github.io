@@ -18,14 +18,14 @@ const { lang } = Astro.props;
 const { nav } = content[lang];
 const sections = [
   { id: 'home', label: nav.home, Icon: House },
+  { id: 'experience', label: nav.experience, Icon: Briefcase },
   { id: 'projects', label: nav.projects, Icon: LayoutGrid },
   { id: 'stack', label: nav.stack, Icon: Layers },
-  { id: 'experience', label: nav.experience, Icon: Briefcase },
   { id: 'contact', label: nav.contact, Icon: Mail },
 ];
 ---
 
-<a class="skip pill" href="#projects">{nav.skip}</a>
+<a class="skip pill" href="#experience">{nav.skip}</a>
 <header class="wrap">
   <a class="name" href={languages[lang].path}>Otto Biel Ródenas</a>
   <nav aria-label={nav.language}>

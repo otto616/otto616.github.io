@@ -1,5 +1,6 @@
 import portrait from '../data/portrait.json';
 import { decodePicture, drawDots, wordPicture } from './dots';
+import { startJob } from './jobs';
 import { reducedMotion } from './motion';
 import { startSatBoard } from './sat-board';
 import { startSolarMap } from './solar-map';
@@ -185,6 +186,7 @@ startPalette();
 startCopy();
 startStack();
 startApi();
+findAll('[data-job]').forEach(startJob);
 findAll('[data-solar]').forEach(startSolarMap);
 findAll('[data-watch]').forEach(startWatch);
 findAll('[data-sat]').forEach(startSatBoard);
