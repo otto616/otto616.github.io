@@ -11,6 +11,8 @@ export interface ProjectText {
 }
 
 export interface Job {
+  /** File name in src/assets/jobs, without the extension. */
+  id: 'teixido' | 'voltes';
   role: string;
   company: string;
   dates: string;

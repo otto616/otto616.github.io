@@ -126,6 +126,7 @@ export const en: Content = {
     now: 'Now',
     jobs: [
       {
+        id: 'teixido',
         role: 'Software Developer',
         company: 'Teixidó Associats',
         dates: 'October 2026 to present',
@@ -138,6 +139,7 @@ export const en: Content = {
         ],
       },
       {
+        id: 'voltes',
         role: 'IT Technician, summer internship',
         company: 'Grup Voltes',
         dates: 'June to August 2026',

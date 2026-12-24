@@ -126,6 +126,7 @@ export const ca: Content = {
     now: 'Ara',
     jobs: [
       {
+        id: 'teixido',
         role: 'Desenvolupador de software',
         company: 'Teixidó Associats',
         dates: 'Des de l’octubre de 2026',
@@ -138,6 +139,7 @@ export const ca: Content = {
         ],
       },
       {
+        id: 'voltes',
         role: 'Tècnic informàtic, pràctiques d’estiu',
         company: 'Grup Voltes',
         dates: 'De juny a agost de 2026',
