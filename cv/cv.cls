@@ -58,3 +58,6 @@
 
 % \skill{group}{items}
 \newcommand{\skill}[2]{\makebox[28mm][l]{\textbf{#1}}\begin{minipage}[t]{\dimexpr\linewidth-28mm\relax}\raggedright #2\end{minipage}\par\vspace{2pt}}
+
+% \job{title}{organisation}{dates}: a job on one line, without details
+\newcommand{\job}[3]{\textbf{#1}, \textcolor{muted}{#2}\hfill\textcolor{muted}{#3}\par\vspace{2pt}}
