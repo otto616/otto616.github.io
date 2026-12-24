@@ -37,6 +37,8 @@ Every push to `main` runs the checks and deploys the site. Pull requests only ru
 
 The demo form calls [ai-creator-api](https://github.com/otto616/ai-creator-api), a FastAPI service hosted on Render.
 
+It is hidden for now, because the Hugging Face account behind the API has no credits. To show it, set `demoEnabled` to `true` in `src/i18n/site.ts`.
+
 ## Licenses
 
 The typeface is Schibsted Grotesk, under the SIL Open Font License (`cv/fonts/OFL.txt`).

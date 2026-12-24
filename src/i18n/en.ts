@@ -101,7 +101,7 @@ export const en: Content = {
       },
       {
         name: 'AI Creator API',
-        summary: 'API that summarises, translates and suggests titles and hashtags with Hugging Face models. You can try it below.',
+        summary: 'API that summarises, translates and suggests titles and hashtags with Hugging Face models.',
         stack: 'Python, FastAPI, Docker',
         link: { label: 'AI Creator API code', href: repos.api },
       },

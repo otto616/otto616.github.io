@@ -101,7 +101,7 @@ export const ca: Content = {
       },
       {
         name: 'AI Creator API',
-        summary: 'API que resumeix, tradueix i proposa títols i etiquetes amb models de Hugging Face. La pots provar aquí sota.',
+        summary: 'API que resumeix, tradueix i proposa títols i etiquetes amb models de Hugging Face.',
         stack: 'Python, FastAPI, Docker',
         link: { label: 'Codi d’AI Creator API', href: repos.api },
       },
