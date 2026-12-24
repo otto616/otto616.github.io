@@ -1,22 +1,72 @@
 ---
-import "../styles/global.css";
-import Footer from "../components/Footer.astro";
+import '../styles/global.css';
+import type { Lang } from '../i18n/types';
+import { content } from '../i18n';
+import { email, github, languages, linkedin } from '../i18n/site';
+
+interface Props {
+  lang: Lang;
+  title?: string;
+  /** 404 has no translations and must stay out of search results. */
+  indexable?: boolean;
+}
+
+const { lang, indexable = true } = Astro.props;
+const t = content[lang];
+const title = Astro.props.title ?? t.meta.title;
+const url = new URL(languages[lang].path, Astro.site).href;
+const ogImage = new URL('/og.jpg', Astro.site).href;
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Otto Biel Ródenas',
+  url: new URL('/', Astro.site).href,
+  email: `mailto:${email}`,
+  jobTitle: t.experience.jobs[0].role,
+  worksFor: { '@type': 'Organization', name: 'Teixidó Associats' },
+  affiliation: { '@type': 'CollegeOrUniversity', name: 'Universitat de Lleida' },
+  knowsLanguage: ['ca', 'es', 'en'],
+  sameAs: [github, linkedin],
+};
 ---
 
 <!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Otto's Portfolio</title>
-	</head>
-	<body
-		class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans"
-	>
-		<slot />
-
-		<Footer />
-	</body>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={t.meta.description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#eecfcc" />
+    {
+      indexable ? (
+        <>
+          <link rel="canonical" href={url} />
+          {Object.entries(languages).map(([code, { path }]) => (
+            <link rel="alternate" hreflang={code} href={new URL(path, Astro.site).href} />
+          ))}
+          <link rel="alternate" hreflang="x-default" href={new URL('/', Astro.site).href} />
+          <link rel="sitemap" href="/sitemap-index.xml" />
+          <meta property="og:type" content="website" />
+          <meta property="og:title" content={title} />
+          <meta property="og:description" content={t.meta.description} />
+          <meta property="og:url" content={url} />
+          <meta property="og:image" content={ogImage} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta property="og:locale" content={{ en: 'en_GB', ca: 'ca_ES', es: 'es_ES' }[lang]} />
+          <meta name="twitter:card" content="summary_large_image" />
+          <script type="application/ld+json" is:inline set:html={JSON.stringify(person)} />
+        </>
+      ) : (
+        <meta name="robots" content="noindex" />
+      )
+    }
+  </head>
+  <body>
+    <slot />
+  </body>
 </html>

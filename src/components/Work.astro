@@ -1,0 +1,144 @@
+---
+import { Image } from 'astro:assets';
+import type { Lang } from '../i18n/types';
+import { content } from '../i18n';
+import Demo from './Demo.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const { work } = content[lang];
+---
+
+<section id="work" class="section">
+  <div class="wrap">
+    <h2>{work.title}</h2>
+    {
+      work.featured.map((project, index) => (
+        <article class="project">
+          <Image
+            src={project.image}
+            alt={project.alt}
+            widths={[480, 800, 1200, 1440]}
+            sizes="(max-width: 60rem) 92vw, 46rem"
+            loading={index === 0 ? 'eager' : 'lazy'}
+          />
+          <div>
+            <h3>{project.name}</h3>
+            <p class="context">{project.context}</p>
+            <p>{project.summary}</p>
+            <ul>
+              {project.points.map((point) => (
+                <li>{point}</li>
+              ))}
+            </ul>
+            <p class="stack">{project.stack.join(', ')}</p>
+            {project.links.map(({ label, href }) => (
+              <a class="link" href={href}>
+                {label}
+              </a>
+            ))}
+          </div>
+        </article>
+      ))
+    }
+
+    <h2 class="more-title">{work.moreTitle}</h2>
+    <ul class="more">
+      {
+        work.more.map((project) => (
+          <li>
+            <h3>{project.name}</h3>
+            <p>{project.summary}</p>
+            <div>
+              <p class="stack">{project.stack}</p>
+              {project.link && (
+                <a class="link" href={project.link.href}>
+                  {project.link.label}
+                </a>
+              )}
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+
+    <Demo lang={lang} />
+  </div>
+</section>
+
+<style>
+  .project {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    align-items: center;
+    margin-top: clamp(2.5rem, 6vw, 5rem);
+  }
+
+  .project img {
+    width: 100%;
+    border-radius: 0.5rem;
+    border: 1px solid var(--line);
+  }
+
+  .project h3 {
+    font-size: clamp(1.625rem, 2.6vw, 2.125rem);
+  }
+
+  .context {
+    margin-block: 0.5rem 1rem;
+    color: var(--muted);
+  }
+
+  .project ul {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    padding-left: 1.15rem;
+  }
+
+  .stack {
+    margin-top: 1rem;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+
+  .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 600;
+  }
+
+  .more-title {
+    margin-top: var(--section);
+    font-size: clamp(1.5rem, 3vw, 2.125rem);
+  }
+
+  .more {
+    margin-top: 1.5rem;
+    list-style: none;
+  }
+
+  .more li {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 2fr) minmax(0, 1fr);
+    gap: 0.5rem 2rem;
+    padding-block: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .more .stack {
+    margin-top: 0;
+  }
+
+  @media (max-width: 60rem) {
+    .project,
+    .more li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

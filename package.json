@@ -1,19 +1,27 @@
 {
   "name": "otto616.github.io",
   "type": "module",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "engines": {
     "node": ">=22.12.0"
   },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "check:links": "node tests/check-links.mjs",
     "preview": "astro preview",
-    "astro": "astro"
+    "check": "astro check",
+    "test": "node --test --experimental-strip-types \"tests/*.test.ts\"",
+    "cv": "bash cv/build.sh"
   },
   "dependencies": {
-    "@tailwindcss/vite": "^4.2.4",
-    "astro": "^6.2.1",
-    "tailwindcss": "^4.2.4"
-  }
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/schibsted-grotesk": "^5.3.1",
+    "astro": "^7.5.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^5.9.3"
+  },
+  "private": true
 }

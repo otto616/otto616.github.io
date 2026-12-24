@@ -1,46 +1,42 @@
-# Astro Starter Kit: Basics
+# otto616.github.io
+
+Portfolio of Otto Biel Ródenas, in English, Catalan and Spanish. Built with [Astro](https://astro.build) and published on GitHub Pages at <https://otto616.github.io>.
+
+## Run it
+
+Needs Node 22.12 or later.
 
 ```sh
-npm create astro@latest -- --template basics
+npm install
+npm run dev
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+| Command | What it does |
+| --- | --- |
+| `npm run build` | Builds the site into `dist/` |
+| `npm test` | Tests the client of the AI Creator API |
+| `npm run check` | Checks the types |
+| `npm run check:links` | Checks the internal links of the built site |
+| `npm run cv` | Compiles the three CVs into `public/` |
 
-## 🚀 Project Structure
+## Change the content
 
-Inside of your Astro project, you'll see the following folders and files:
+All the text lives in `src/i18n/`: one file per language (`en.ts`, `ca.ts`, `es.ts`), with links and email in `site.ts`. The type check fails if a language misses a text.
 
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
+The CVs are in `cv/`, one LaTeX file per language with a shared style in `cv.cls`. They need XeLaTeX, and the build fails if a CV does not fit on one page. On Ubuntu:
+
+```sh
+sudo apt install texlive-xetex texlive-latex-extra
 ```
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+## Publish
 
-## 🧞 Commands
+Every push to `main` runs the checks and deploys the site. Pull requests only run the checks.
 
-All commands are run from the root of the project, from a terminal:
+## Demo
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+The demo form calls [ai-creator-api](https://github.com/otto616/ai-creator-api), a FastAPI service hosted on Render.
 
-## 👀 Want to learn more?
+## Licenses
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+The typeface is Schibsted Grotesk, under the SIL Open Font License (`cv/fonts/OFL.txt`).

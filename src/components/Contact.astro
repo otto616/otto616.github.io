@@ -1,0 +1,88 @@
+---
+import type { Lang } from '../i18n/types';
+import { content } from '../i18n';
+import { email, github, languages, linkedin } from '../i18n/site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const { contact } = content[lang];
+---
+
+<footer id="contact" class="blossom section">
+  <div class="wrap">
+    <h2>{contact.title}</h2>
+    <p class="text">{contact.text}</p>
+    <p class="email">
+      <a href={`mailto:${email}`}>{email}</a>
+      <button class="button" type="button" id="copy-email" data-email={email} data-copied={contact.copied}>
+        {contact.copyEmail}
+      </button>
+    </p>
+    <ul>
+      <li><a href={linkedin}>LinkedIn</a></li>
+      <li><a href={github}>GitHub</a></li>
+      <li><a href={languages[lang].cv} download>{contact.cv}</a></li>
+    </ul>
+    <p class="legal">Otto Biel Ródenas, {new Date().getFullYear()}</p>
+  </div>
+</footer>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('#copy-email')!;
+  const label = button.textContent;
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(button.dataset.email!);
+      button.textContent = button.dataset.copied!;
+      setTimeout(() => (button.textContent = label), 2000);
+    } catch {
+      // Without clipboard permission, select the address so it can be copied by hand.
+      getSelection()?.selectAllChildren(button.previousElementSibling!);
+    }
+  });
+</script>
+
+<style>
+  .text {
+    max-width: 36rem;
+    margin-top: 1rem;
+    font-size: 1.125rem;
+  }
+
+  .email {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    margin-top: 2rem;
+  }
+
+  .email a {
+    font-size: clamp(1.25rem, 4.6vw, 2.5rem);
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 2rem;
+    margin-top: 1.5rem;
+    list-style: none;
+  }
+
+  li a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 600;
+  }
+
+  .legal {
+    margin-top: 3rem;
+  }
+</style>

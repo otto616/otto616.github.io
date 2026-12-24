@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://otto616.github.io/sitemap-index.xml

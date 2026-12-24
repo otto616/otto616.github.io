@@ -1,5 +1,178 @@
-@import "tailwindcss";
+@import '@fontsource-variable/schibsted-grotesk/wght.css';
+
+/* Blossom is the backdrop of the portrait, so photo and page read as one. */
+:root {
+  color-scheme: light dark;
+  --blossom: #eecfcc;
+  --plum: #2b1530;
+  --cobalt: #2440c4;
+
+  --bg: light-dark(#ffffff, #1b0f20);
+  --surface: light-dark(#f6f1f4, #2a1a30);
+  --ink: light-dark(var(--plum), #f7eef2);
+  --muted: light-dark(#665069, #c5b1c6);
+  --line: light-dark(#dccfdb, #49354f);
+  --link: light-dark(var(--cobalt), #a9b8ff);
+
+  --page: 76rem;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --section: clamp(4rem, 9vw, 7.5rem);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
 html {
-    scroll-behavior: smooth;
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 1.0625rem/1.6 'Schibsted Grotesk Variable', system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+dl,
+dd,
+figure {
+  margin: 0;
+  padding: 0;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: clamp(2rem, 4.5vw, 3.25rem);
+  font-weight: 750;
+}
+
+h3 {
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: var(--link);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 0.08em;
+}
+
+a:hover {
+  text-decoration-thickness: 0.16em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+button,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+.wrap {
+  width: min(100%, calc(var(--page) + 2 * var(--gutter)));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section {
+  padding-block: var(--section);
+}
+
+/* Blossom areas keep the same colours in both themes. */
+.blossom {
+  --ink: var(--plum);
+  --link: var(--cobalt);
+  color-scheme: light;
+  background: var(--blossom);
+  color: var(--plum);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.6rem 1.35rem;
+  border: 2px solid var(--ink);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--ink);
+  font-weight: 650;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+}
+
+.button.primary {
+  background: var(--ink);
+  color: light-dark(#ffffff, var(--plum));
+}
+
+.button.primary:hover {
+  background: color-mix(in srgb, var(--ink) 85%, var(--link));
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+@media print {
+  .site-header,
+  .demo {
+    display: none;
+  }
 }

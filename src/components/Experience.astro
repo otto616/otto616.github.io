@@ -1,0 +1,139 @@
+---
+import type { Lang } from '../i18n/types';
+import { content } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const { experience } = content[lang];
+---
+
+<section id="experience" class="section">
+  <div class="wrap">
+    <h2>{experience.title}</h2>
+    <div class="jobs">
+      {
+        experience.jobs.map((job) => (
+          <article>
+            <div>
+              <p class="dates">{job.dates}</p>
+              <p class="muted">{job.place}</p>
+            </div>
+            <div>
+              <h3>{job.role}</h3>
+              <p class="company">{job.company}</p>
+              <ul>
+                {job.points.map((point) => (
+                  <li>{point}</li>
+                ))}
+              </ul>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+
+    <div class="columns">
+      <div>
+        <h3>{experience.skillsTitle}</h3>
+        <dl>
+          {
+            experience.skills.map(({ name, items }) => (
+              <div>
+                <dt>{name}</dt>
+                <dd>{items}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+      <div>
+        <h3>{experience.educationTitle}</h3>
+        <ul class="plain">
+          {
+            experience.education.map(({ title, place, dates }) => (
+              <li>
+                <strong>{title}</strong>
+                <span>{place}</span>
+                <span class="muted">{dates}</span>
+              </li>
+            ))
+          }
+        </ul>
+        <h3 class="languages">{experience.languagesTitle}</h3>
+        <ul class="plain tight">
+          {experience.languages.map((language) => <li>{language}</li>)}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .section {
+    background: var(--surface);
+  }
+
+  article {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
+    gap: 0.75rem 2rem;
+    margin-top: clamp(2rem, 5vw, 3.5rem);
+  }
+
+  .dates,
+  .company,
+  strong,
+  dt {
+    font-weight: 650;
+  }
+
+  .muted {
+    color: var(--muted);
+  }
+
+  article ul {
+    display: grid;
+    gap: 0.35rem;
+    max-width: 44rem;
+    margin-top: 0.75rem;
+    padding-left: 1.15rem;
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3rem clamp(2rem, 6vw, 5rem);
+    margin-top: var(--section);
+  }
+
+  dl,
+  .plain {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1.25rem;
+    list-style: none;
+  }
+
+  .plain.tight {
+    gap: 0.35rem;
+  }
+
+  .plain strong,
+  .plain span {
+    display: block;
+  }
+
+  .languages {
+    margin-top: 2.5rem;
+  }
+
+  @media (max-width: 48rem) {
+    article,
+    .columns {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
