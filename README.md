@@ -52,6 +52,6 @@ Projects and the tools they use are in `src/data/projects.ts` and `src/data/stac
 
 - Special Gothic and Special Gothic Expanded One, on the site: SIL Open Font License.
 - Source Sans 3, in the CVs: SIL Open Font License (`cv/fonts/LICENSE.md`).
-- Technology icons: [Devicon](https://devicon.dev), MIT. The logos belong to their owners.
+- Technology icons: [Devicon](https://devicon.dev) and, for Claude, Grok Bot and Gemini, [Lobe Icons](https://github.com/lobehub/lobe-icons), both MIT. The logos belong to their owners.
 - Interface icons: [Lucide](https://lucide.dev), ISC.
 - Solar self-consumption figures and county boundaries: open data of the Generalitat de Catalunya (ICAEN for the figures).
